@@ -1,0 +1,339 @@
+{{- $routerMultiReplica := false -}}
+{{- if .Values.autoscaling.enabled -}}
+{{- $routerMultiReplica = gt (int .Values.autoscaling.maxReplicas) 1 -}}
+{{- else -}}
+{{- $routerMultiReplica = gt (int .Values.replicaCount) 1 -}}
+{{- end -}}
+{{- $config := include "semantic-router.effectiveConfig" . | fromYaml -}}
+{{- $global := (get $config "global") | default (dict) -}}
+{{- $router := (get $global "router") | default (dict) -}}
+{{- $learning := (get $router "learning") | default (dict) -}}
+{{- $learningEnabled := false -}}
+{{- if hasKey $learning "enabled" -}}
+{{- $learningEnabled = get $learning "enabled" -}}
+{{- end -}}
+{{- $adaptation := (get $learning "adaptation") | default (dict) -}}
+{{- $protection := (get $learning "protection") | default (dict) -}}
+{{- $adaptationEnabled := true -}}
+{{- if hasKey $adaptation "enabled" -}}
+{{- $adaptationEnabled = get $adaptation "enabled" -}}
+{{- end -}}
+{{- $protectionEnabled := true -}}
+{{- if hasKey $protection "enabled" -}}
+{{- $protectionEnabled = get $protection "enabled" -}}
+{{- end -}}
+{{- $localLearningStateEnabled := and $learningEnabled (or $adaptationEnabled $protectionEnabled) -}}
+{{- $safetyGuards := (get .Values "safetyGuards") | default (dict) -}}
+{{- $rejectMultiReplicaLocalLearningState := true -}}
+{{- if hasKey $safetyGuards "rejectMultiReplicaLocalLearningState" -}}
+{{- $rejectMultiReplicaLocalLearningState = get $safetyGuards "rejectMultiReplicaLocalLearningState" -}}
+{{- end -}}
+{{- if and $rejectMultiReplicaLocalLearningState $routerMultiReplica $localLearningStateEnabled -}}
+{{- fail "multi-replica router deployments cannot use Router Learning local state; disable global.router.learning, use one router replica, or set safetyGuards.rejectMultiReplicaLocalLearningState=false after accepting replica-local learning divergence" -}}
+{{- end }}
+{{- $customModelsMount := false -}}
+{{- $customConfigMount := false -}}
+{{- $customDataMount := eq (include "semantic-router.customDataMount" .) "true" -}}
+{{- range .Values.extraVolumeMounts -}}
+{{- if eq (.mountPath | default "") "/app/models" -}}
+{{- $customModelsMount = true -}}
+{{- end -}}
+{{- if hasPrefix "/app/config/" (.mountPath | default "") -}}
+{{- $customConfigMount = true -}}
+{{- end -}}
+{{- end }}
+{{- $dashboardManagement := eq (include "semantic-router.dashboardManagementEnabled" .) "true" -}}
+{{- range .Values.args -}}
+{{- if regexMatch "^--?(gateway|listener-address)(=|$)" (toString .) -}}
+{{- fail (printf "args must not set %s: set gateway.mode instead, from which the chart derives the Router's ports, probes and Service" (toString .)) -}}
+{{- end -}}
+{{- if and $dashboardManagement (regexMatch "^--?(enable-api|api-port|api-bind|management-remote-exposure|management-auth-mode)(=|$)" (toString .)) -}}
+{{- fail (printf "args must not set %s when dashboard.managementApi.enabled is true: set the management API in config and service.api.targetPort" (toString .)) -}}
+{{- end -}}
+{{- end }}
+{{- $standalone := eq (include "semantic-router.gatewayMode" .) "standalone" -}}
+{{- $tlsSecret := dig "tls" "secretName" "" (.Values.gateway | default (dict)) -}}
+{{- $extprocGRPCTLS := and (not $standalone) (eq (include "semantic-router.extprocGRPCTLS" .) "true") -}}
+{{- $listeners := list -}}
+{{- $primary := dict -}}
+{{- if $standalone -}}
+{{- $listeners = (include "semantic-router.listeners" . | fromYaml).items -}}
+{{- $primary = include "semantic-router.primaryListener" . | fromYaml -}}
+{{- range $listeners -}}
+{{- if and .tls (not $tlsSecret) (not $customConfigMount) -}}
+{{- fail (printf "listener %s serves TLS; set gateway.tls.secretName to a kubernetes.io/tls Secret (mounted at /app/config/certs) or mount the certificate files under /app/config with extraVolumes and extraVolumeMounts" .name) -}}
+{{- end -}}
+{{- end -}}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "semantic-router.fullname" . }}
+  namespace: {{ include "semantic-router.namespace" . }}
+  labels:
+    {{- include "semantic-router.labels" . | nindent 4 }}
+    app.kubernetes.io/component: router
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "semantic-router.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "semantic-router.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: router
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- $registry := trimSuffix "/" (default "" .Values.global.imageRegistry) }}
+      {{- $prefix := ternary "" (printf "%s/" $registry) (eq $registry "") }}
+      serviceAccountName: {{ include "semantic-router.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if not (kindIs "invalid" .Values.terminationGracePeriodSeconds) }}
+      terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- end }}
+      # Models are now automatically downloaded by the router at startup
+      # No initContainer is needed - the router uses its built-in Go-based
+      # modeldownload package to download models from HuggingFace based on
+      # the mom_registry configuration in config.yaml
+      # Note: HF_TOKEN secret (hf-token-secret) is still required for downloading
+      # gated models (e.g., embeddinggemma-300m). The E2E framework creates this
+      # secret automatically if HF_TOKEN is available in the test environment.
+      containers:
+      - name: {{ .Chart.Name }}
+        image: "{{ $prefix }}{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        args:
+          - -gateway={{ include "semantic-router.gatewayMode" . }}
+          {{- if $standalone }}
+          # Every listener binds all of the pod's addresses; the Service decides
+          # who reaches it.
+          - -listener-address=0.0.0.0
+          {{- end }}
+          {{- with .Values.args }}
+          {{- toYaml . | nindent 10 }}
+          {{- end }}
+        securityContext:
+          {{- toYaml .Values.securityContext | nindent 10 }}
+        {{- with .Values.lifecycle }}
+        lifecycle:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        ports:
+        {{- if $standalone }}
+        {{- range $listeners }}
+        - containerPort: {{ .port }}
+          name: {{ .portName }}
+          protocol: TCP
+        {{- end }}
+        {{- else }}
+        - containerPort: {{ .Values.service.grpc.targetPort }}
+          name: grpc
+          protocol: TCP
+        {{- end }}
+        - containerPort: {{ .Values.service.metrics.targetPort }}
+          name: metrics
+          protocol: TCP
+        - containerPort: {{ .Values.service.api.targetPort }}
+          name: classify-api
+          protocol: TCP
+        env:
+          {{- if $dashboardManagement }}
+          {{- include "semantic-router.dashboardManagementEnv" . | nindent 10 }}
+          {{- end }}
+          # Persist management API config writes through the Kubernetes API;
+          # the mounted ConfigMap file cannot be replaced in place.
+          - name: VLLM_SR_K8S_CONFIGMAP_NAME
+            value: {{ include "semantic-router.configMapName" . | quote }}
+          - name: VLLM_SR_K8S_CONFIGMAP_NAMESPACE
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.namespace
+          - name: VLLM_SR_K8S_KEY_SECRET_NAME
+            value: {{ include "semantic-router.keySecretName" . | quote }}
+          # One Router replica keeps its configuration history on the persistent
+          # models volume, where rollback versions survive the rollout a ConfigMap
+          # edit causes. Replicas that would share it, or a Pod without a persistent
+          # volume, keep one per Pod; the ConfigMap is their shared truth.
+          - name: VLLM_SR_CONFIG_BACKUP_DIR
+            {{- if and (not $routerMultiReplica) (or .Values.persistence.enabled $customModelsMount) }}
+            value: /app/models/.vllm-sr/config-backups
+            {{- else }}
+            value: /tmp/vllm-sr/config-history
+            {{- end }}
+          - name: POD_NAMESPACE
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.namespace
+        {{- with .Values.env }}
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.extraEnv }}
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        envFrom:
+          # The keys config.yaml names by entry, which saves add.
+          - secretRef:
+              name: {{ include "semantic-router.keySecretName" . }}
+          {{- range .Values.envFromSecrets }}
+          - secretRef:
+              name: {{ . }}
+          {{- end }}
+        volumeMounts:
+        - name: runtime-tmp
+          mountPath: /tmp
+        - name: config-volume
+          mountPath: /app/config/config.yaml
+          subPath: config.yaml
+          readOnly: true
+        - name: config-volume
+          mountPath: /app/config/tools_db.json
+          subPath: tools_db.json
+          readOnly: true
+        {{- if and .Values.knowledgeBases.enabled .Values.knowledgeBases.existingConfigMap }}
+        - name: knowledge-bases-volume
+          mountPath: {{ .Values.knowledgeBases.mountPath | quote }}
+          readOnly: true
+        {{- end }}
+        {{- with .Values.extraVolumeMounts }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if not $customModelsMount }}
+        - name: models-volume
+          mountPath: /app/models
+        {{- end }}
+        {{- if not $customDataMount }}
+        - name: router-data
+          mountPath: /var/lib/vsr
+        {{- end }}
+        {{- if and $standalone $tlsSecret }}
+        # A Secret volume rather than a subPath mount: Kubernetes replaces its
+        # files in place when the Secret changes, and the Router reloads the
+        # certificate for new connections.
+        - name: listener-tls
+          mountPath: /app/config/certs
+          readOnly: true
+        {{- end }}
+        {{- if .Values.startupProbe.enabled }}
+        # Startup and readiness require an activated serving generation.
+        startupProbe:
+          {{- if $standalone }}
+          httpGet:
+            path: /ready
+            port: {{ $primary.portName }}
+            scheme: {{ upper $primary.scheme }}
+          {{- else if $extprocGRPCTLS }}
+          # kubelet's native gRPC probe is plaintext, and a TLS ext_proc
+          # listener refuses it, which fails the startup check until the
+          # container is killed. Verify the port accepts connections instead.
+          tcpSocket:
+            port: {{ .Values.service.grpc.targetPort }}
+          {{- else }}
+          grpc:
+            port: {{ .Values.service.grpc.targetPort }}
+          {{- end }}
+          periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+          timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
+          failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+        {{- end }}
+        {{- if .Values.livenessProbe.enabled }}
+        livenessProbe:
+          {{- if $standalone }}
+          httpGet:
+            path: /health
+            port: {{ $primary.portName }}
+            scheme: {{ upper $primary.scheme }}
+          {{- else }}
+          tcpSocket:
+            port: {{ .Values.service.grpc.targetPort }}
+          {{- end }}
+          initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+          periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+          timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+          failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+        {{- end }}
+        {{- if .Values.readinessProbe.enabled }}
+        readinessProbe:
+          {{- if $standalone }}
+          httpGet:
+            path: /ready
+            port: {{ $primary.portName }}
+            scheme: {{ upper $primary.scheme }}
+          {{- else if $extprocGRPCTLS }}
+          # A TLS ext_proc listener refuses the plaintext native gRPC check,
+          # which would keep the Pod unready for Service traffic.
+          tcpSocket:
+            port: {{ .Values.service.grpc.targetPort }}
+          {{- else }}
+          grpc:
+            port: {{ .Values.service.grpc.targetPort }}
+          {{- end }}
+          initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+          periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+          timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+          failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+        {{- end }}
+        resources:
+          {{- toYaml .Values.resources | nindent 10 }}
+      volumes:
+      - name: runtime-tmp
+        emptyDir: {}
+      - name: config-volume
+        configMap:
+          name: {{ include "semantic-router.fullname" . }}-config
+      {{- if and .Values.knowledgeBases.enabled .Values.knowledgeBases.existingConfigMap }}
+      - name: knowledge-bases-volume
+        configMap:
+          name: {{ .Values.knowledgeBases.existingConfigMap | quote }}
+      {{- end }}
+      {{- if and $standalone $tlsSecret }}
+      - name: listener-tls
+        secret:
+          secretName: {{ $tlsSecret | quote }}
+      {{- end }}
+      {{- if not $customModelsMount }}
+      {{- if .Values.persistence.enabled }}
+      - name: models-volume
+        persistentVolumeClaim:
+          claimName: {{ include "semantic-router.pvcName" . }}
+      {{- else }}
+      - name: models-volume
+        emptyDir: {}
+      {{- end }}
+      {{- end }}
+      {{- if not $customDataMount }}
+      {{- if .Values.data.persistence.enabled }}
+      - name: router-data
+        persistentVolumeClaim:
+          claimName: {{ include "semantic-router.dataPvcName" . }}
+      {{- else }}
+      - name: router-data
+        emptyDir: {}
+      {{- end }}
+      {{- end }}
+      {{- with .Values.extraVolumes }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

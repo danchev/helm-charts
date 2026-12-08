@@ -1,0 +1,95 @@
+{{- $standalone := eq (include "semantic-router.gatewayMode" .) "standalone" -}}
+{{- $ports := list -}}
+{{- if $standalone -}}
+{{-   range (include "semantic-router.listeners" . | fromYaml).items -}}
+{{-     $ports = append $ports (dict
+          "port" .port "targetPort" .portName "protocol" "TCP" "name" .portName
+          "owner" (printf "listener %q (config.listeners)" .name)) -}}
+{{-   end -}}
+{{- else -}}
+{{-   $grpc := .Values.service.grpc -}}
+{{-   $ports = append $ports (dict
+        "port" $grpc.port "targetPort" $grpc.targetPort "protocol" $grpc.protocol
+        "name" "grpc" "owner" "service.grpc.port (grpc)") -}}
+{{- end -}}
+{{- $api := .Values.service.api -}}
+{{- $ports = append $ports (dict
+      "port" $api.port "targetPort" $api.targetPort "protocol" $api.protocol
+      "name" "classify-api" "owner" "service.api.port (classify-api)") -}}
+
+{{- /* Match the rendered YAML port number and Kubernetes' default TCP protocol. */ -}}
+{{- $owners := dict -}}
+{{- range $ports -}}
+{{-   $decoded := printf "port: %v\nprotocol: %v" .port (.protocol | default "") | fromYaml -}}
+{{-   if kindIs "float64" $decoded.port -}}
+{{-     $key := printf "%v/%v" $decoded.port ($decoded.protocol | default "TCP") -}}
+{{-     if hasKey $owners $key -}}
+{{-       fail (printf "primary Service has duplicate port %s for %s and %s; choose distinct Service port/protocol pairs" $key (get $owners $key) .owner) -}}
+{{-     end -}}
+{{-     $_ := set $owners $key .owner -}}
+{{-   end -}}
+{{- end -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "semantic-router.fullname" . }}
+  namespace: {{ include "semantic-router.namespace" . }}
+  labels:
+    {{- include "semantic-router.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  {{- range $ports }}
+  - port: {{ .port }}
+    targetPort: {{ .targetPort }}
+    protocol: {{ .protocol }}
+    name: {{ .name }}
+  {{- end }}
+  selector:
+    {{- include "semantic-router.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: router
+---
+{{- if not $standalone }}
+# Headless per-pod DNS for gRPC ext_proc client-side load balancing (issue #2417).
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "semantic-router.fullname" . }}-headless
+  namespace: {{ include "semantic-router.namespace" . }}
+  labels:
+    {{- include "semantic-router.labels" . | nindent 4 }}
+    service: headless
+spec:
+  # ClusterIP is required for headless; do not inherit .Values.service.type.
+  type: ClusterIP
+  clusterIP: None
+  ports:
+  - port: {{ .Values.service.grpc.port }}
+    targetPort: {{ .Values.service.grpc.targetPort }}
+    protocol: {{ .Values.service.grpc.protocol }}
+    name: grpc
+  selector:
+    {{- include "semantic-router.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: router
+---
+{{- end }}
+{{- if .Values.service.metrics.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "semantic-router.fullname" . }}-metrics
+  namespace: {{ include "semantic-router.namespace" . }}
+  labels:
+    {{- include "semantic-router.labels" . | nindent 4 }}
+    service: metrics
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+  - port: {{ .Values.service.metrics.port }}
+    targetPort: {{ .Values.service.metrics.targetPort }}
+    protocol: {{ .Values.service.metrics.protocol }}
+    name: metrics
+  selector:
+    {{- include "semantic-router.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: router
+{{- end }}

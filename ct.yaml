@@ -12,6 +12,8 @@ validate-chart-values: true
 # Charts retain upstream authors' display names rather than GitHub account names.
 validate-maintainers: false
 validate-yaml: true
+# All charts with dependencies vendor their locked packages in charts/.
+skip-helm-dependencies: true
 exclude-deprecated: true
 excluded-charts: []
 additional-commands:
