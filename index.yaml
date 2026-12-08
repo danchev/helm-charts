@@ -141,6 +141,34 @@ entries:
     version: 0.0.1
   kuberay-dashboard:
   - annotations:
+      artifacthub.io/changes: '- Update the KubeRay Dashboard image to v1.8.0'
+      artifacthub.io/images: '[{"name":"kuberay-dashboard","image":"quay.io/kuberay/dashboard:v1.8.0"}]'
+      artifacthub.io/license: Apache-2.0
+      category: AI Infra
+    apiVersion: v2
+    appVersion: v1.8.0
+    created: "2026-12-08T15:01:14.405747516Z"
+    description: A Helm chart for Ray Dashboard
+    digest: a1bdf6df2b650ab640173c6a9f9bd9f67e28dd581f5fcadf06ab2bfcae8ef4e0
+    home: https://github.com/ray-project/kuberay/tree/master/dashboard
+    icon: https://raw.githubusercontent.com/ray-project/kuberay/master/dashboard/public/ray.png
+    keywords:
+    - ray
+    - dashboard
+    - kuberay
+    - kuberay-dashboard
+    maintainers:
+    - email: 12420863+danchev@users.noreply.github.com
+      name: Dobri Danchev
+      url: https://danchev.github.io/helm-charts/
+    name: kuberay-dashboard
+    sources:
+    - https://github.com/danchev/helm-charts/tree/master/charts/kuberay-dashboard
+    type: application
+    urls:
+    - https://github.com/danchev/helm-charts/releases/download/kuberay-dashboard-0.0.8/kuberay-dashboard-0.0.8.tgz
+    version: 0.0.8
+  - annotations:
       artifacthub.io/changes: |
         - Add History Server configuration and optional deployment extensions
         - Preserve selectors when adopting an existing deployment
@@ -383,6 +411,38 @@ entries:
     - https://github.com/danchev/helm-charts/releases/download/kuberay-historyserver-0.0.1/kuberay-historyserver-0.0.1.tgz
     version: 0.0.1
   nvidia-gpu-exporter:
+  - annotations:
+      artifacthub.io/changes: |
+        - Update NVIDIA GPU Exporter to 2.1.0
+      artifacthub.io/images: '[{"name":"nvidia_gpu_exporter","image":"ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.1.0"}]'
+      artifacthub.io/license: MIT
+    apiVersion: v2
+    appVersion: 2.1.0
+    created: "2026-12-08T15:01:14.941958269Z"
+    description: Prometheus exporter for NVIDIA GPUs using NVML or nvidia-smi.
+    digest: f07442994c87d5920f4078868455fa20c2dbf1ecd0fdfe8ab23337d838fc4f01
+    home: https://github.com/utkuozdemir/nvidia_gpu_exporter
+    icon: https://utkuozdemir.org/helm-charts/nvidia.png
+    keywords:
+    - nvidia
+    - gpu
+    - exporter
+    - nvidia-smi
+    - nvidia-gpu-exporter
+    - prometheus
+    maintainers:
+    - email: 12420863+danchev@users.noreply.github.com
+      name: Dobri Danchev
+      url: https://danchev.github.io/helm-charts/
+    name: nvidia-gpu-exporter
+    sources:
+    - https://github.com/danchev/helm-charts/tree/master/charts/nvidia-gpu-exporter
+    - https://github.com/utkuozdemir/nvidia_gpu_exporter
+    - https://github.com/utkuozdemir/helm-charts
+    type: application
+    urls:
+    - https://github.com/danchev/helm-charts/releases/download/nvidia-gpu-exporter-2.1.0/nvidia-gpu-exporter-2.1.0.tgz
+    version: 2.1.0
   - annotations:
       artifacthub.io/changes: |
         - Update NVIDIA GPU Exporter to 2.0.0
@@ -705,6 +765,18 @@ entries:
     version: 0.0.1
   vllm:
   - apiVersion: v2
+    appVersion: 0.35.0
+    created: "2026-12-08T15:01:15.872747337Z"
+    description: Chart vllm
+    digest: 3b710e5be22ede5097cb8c5ef330cd1388022de8f020ded0eea4032b890ed5a6
+    maintainers:
+    - name: mfournioux
+    name: vllm
+    type: application
+    urls:
+    - https://github.com/danchev/helm-charts/releases/download/vllm-0.2.0/vllm-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
     appVersion: 0.31.0
     created: "2026-10-14T16:20:35.572829095-05:00"
     description: Chart vllm
@@ -727,4 +799,4 @@ entries:
     urls:
     - https://github.com/danchev/helm-charts/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-08T14:47:54.579651901Z"
+generated: "2026-12-08T15:01:15.872838868Z"
