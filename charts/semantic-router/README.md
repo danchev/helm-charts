@@ -1,6 +1,6 @@
 # semantic-router
 
-![Version: 0.5.0](https://img.shields.io/badge/Version-0.5.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.5.0](https://img.shields.io/badge/AppVersion-v0.5.0-informational?style=flat-square)
+![Version: 0.5.1](https://img.shields.io/badge/Version-0.5.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.5.0](https://img.shields.io/badge/AppVersion-v0.5.0-informational?style=flat-square)
 
 A Helm chart for deploying Semantic Router - an intelligent routing system for LLM applications
 
@@ -9,7 +9,7 @@ This chart is derived from the upstream [0.5.0 OCI release](https://github.com/v
 ```bash
 helm repo add danchev https://danchev.github.io/helm-charts
 helm repo update danchev
-helm install semantic-router danchev/semantic-router --version 0.5.0 -n semantic-router --create-namespace
+helm install semantic-router danchev/semantic-router --version 0.5.1 -n semantic-router --create-namespace
 ```
 
 Configure model backends and routing before serving traffic; see the [upstream deployment documentation](https://github.com/vllm-project/semantic-router/tree/v0.5.0/deploy/helm). The default deployment requires sufficient resources for the router's models and persistent storage.

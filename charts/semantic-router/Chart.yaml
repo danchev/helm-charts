@@ -31,7 +31,7 @@ dependencies:
 description: A Helm chart for deploying Semantic Router - an intelligent routing system
   for LLM applications
 home: https://github.com/vllm-project/semantic-router
-icon: https://raw.githubusercontent.com/vllm-project/semantic-router/main/website/static/img/logo.png
+icon: https://raw.githubusercontent.com/vllm-project/semantic-router/v0.5.0/website/static/img/artworks/vllm-sr-logo.dark.png
 keywords:
 - semantic-router
 - llm
@@ -48,4 +48,4 @@ sources:
 - https://github.com/vllm-project/semantic-router
 - https://github.com/vllm-project/semantic-router/tree/v0.5.0/deploy/helm/semantic-router
 type: application
-version: 0.5.0
+version: 0.5.1
