@@ -658,6 +658,61 @@ entries:
     urls:
     - https://github.com/danchev/helm-charts/releases/download/semantic-router-0.5.0/semantic-router-0.5.0.tgz
     version: 0.5.0
+  - apiVersion: v2
+    appVersion: v0.5.0
+    created: "2026-12-08T14:47:53.9444518Z"
+    dependencies:
+    - alias: semantic-cache-redis
+      condition: dependencies.semanticCache.redis.enabled
+      name: redis
+      repository: https://charts.bitnami.com/bitnami
+      version: '>=0.0.0'
+    - alias: semantic-cache-milvus
+      condition: dependencies.semanticCache.milvus.enabled
+      name: milvus
+      repository: https://milvus-io.github.io/milvus-helm/
+      version: '>=0.0.0'
+    - alias: response-api-redis
+      condition: dependencies.responseApi.redis.enabled
+      name: redis
+      repository: https://charts.bitnami.com/bitnami
+      version: '>=0.0.0'
+    - condition: dependencies.observability.jaeger.enabled
+      name: jaeger
+      repository: https://jaegertracing.github.io/helm-charts
+      version: '>=0.0.0'
+    - condition: dependencies.observability.prometheus.enabled
+      name: prometheus
+      repository: https://prometheus-community.github.io/helm-charts
+      version: '>=0.0.0'
+    - condition: dependencies.observability.grafana.enabled
+      name: grafana
+      repository: https://grafana.github.io/helm-charts
+      version: '>=0.0.0'
+    description: A Helm chart for deploying Semantic Router - an intelligent routing
+      system for LLM applications
+    digest: 86f46a97c2367dca09c0e4677528a3c1e4a1eb45b4d5206c0859bcfacd2041b0
+    home: https://github.com/vllm-project/semantic-router
+    icon: https://raw.githubusercontent.com/vllm-project/semantic-router/v0.5.0/website/static/img/artworks/vllm-sr-logo.dark.png
+    keywords:
+    - semantic-router
+    - llm
+    - vllm
+    - ai
+    - routing
+    - classification
+    maintainers:
+    - name: Semantic Router Team
+      url: https://github.com/vllm-project/semantic-router
+    name: semantic-router
+    sources:
+    - https://github.com/danchev/helm-charts/tree/master/charts/semantic-router
+    - https://github.com/vllm-project/semantic-router
+    - https://github.com/vllm-project/semantic-router/tree/v0.5.0/deploy/helm/semantic-router
+    type: application
+    urls:
+    - https://github.com/danchev/helm-charts/releases/download/semantic-router-0.0.1/semantic-router-0.0.1.tgz
+    version: 0.0.1
   unsloth:
   - annotations:
       artifacthub.io/changes: |
@@ -782,4 +837,4 @@ entries:
     urls:
     - https://github.com/danchev/helm-charts/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-08T14:41:42.119825581Z"
+generated: "2026-12-08T14:47:54.579651901Z"
