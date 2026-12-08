@@ -48,4 +48,4 @@ sources:
 - https://github.com/vllm-project/semantic-router
 - https://github.com/vllm-project/semantic-router/tree/v0.5.0/deploy/helm/semantic-router
 type: application
-version: 0.5.1
+version: 0.0.1

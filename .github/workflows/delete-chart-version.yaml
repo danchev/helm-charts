@@ -10,6 +10,7 @@ on:
         options:
           - kuberay-dashboard
           - kuberay-historyserver
+          - semantic-router
       version:
         description: Exact obsolete version to delete
         required: true
@@ -38,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CHART" in
-            kuberay-dashboard|kuberay-historyserver) ;;
+            kuberay-dashboard|kuberay-historyserver|semantic-router) ;;
             *) echo "Unsupported chart"; exit 1 ;;
           esac
           if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
