@@ -1,6 +1,6 @@
 # vllm
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
+![Version: 0.2.0](https://img.shields.io/badge/Version-0.2.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square)
 
 Chart vllm
 
@@ -11,7 +11,7 @@ Configure GPU scheduling, model storage, and serving arguments in your values fi
 ```bash
 helm repo add danchev https://danchev.github.io/helm-charts
 helm repo update danchev
-helm install vllm danchev/vllm --version 0.1.0 -f my-values.yaml
+helm install vllm danchev/vllm --version 0.2.0 -f my-values.yaml
 ```
 
 ## Upgrading from 0.0.1
@@ -25,15 +25,15 @@ and namespace in these commands with your installation's values:
 
 ```bash
 kubectl delete deployment my-release-deployment-vllm -n my-namespace
-helm upgrade my-release danchev/vllm --version 0.1.0 -n my-namespace -f my-values.yaml
+helm upgrade my-release danchev/vllm --version 0.2.0 -n my-namespace -f my-values.yaml
 ```
 
 ## Image version
 
-The default image is pinned to `vllm/vllm-openai:v0.31.0` (CUDA 13.0).
-GPU nodes must have compatible NVIDIA drivers. For the CUDA 12.9 build, set
-`image.tag: v0.31.0-cu129`. Review the [upstream release notes](https://github.com/vllm-project/vllm/releases/tag/v0.31.0)
-before changing custom serving arguments or upgrading deployed workloads.
+The default image is pinned to `vllm/vllm-openai:v0.35.0` (CUDA 13.2).
+GPU nodes must have compatible NVIDIA drivers. This release removes some models
+and serving options; review the [upstream release notes](https://github.com/vllm-project/vllm/releases/tag/v0.35.0)
+before upgrading. Set `image.tag` to a compatible prior version if needed.
 
 ## Values
 
@@ -55,10 +55,10 @@ before changing custom serving arguments or upgrading deployed workloads.
 | extraInit.s3modelpath | string | `"relative_s3_model_path/opt-125m"` | Path of the model on the s3 which hosts model weights and config files |
 | extraPorts | list | `[]` | Additional ports configuration |
 | gpuModels | list | `["TYPE_GPU_USED"]` | Type of gpu used |
-| image | object | `{"command":["vllm","serve","/data/","--served-model-name","opt-125m","--dtype","float32","--block-size","16","--host","0.0.0.0","--port","8000"],"repository":"vllm/vllm-openai","tag":"v0.31.0"}` | Image configuration |
+| image | object | `{"command":["vllm","serve","/data/","--served-model-name","opt-125m","--dtype","float32","--block-size","16","--host","0.0.0.0","--port","8000"],"repository":"vllm/vllm-openai","tag":"v0.35.0"}` | Image configuration |
 | image.command | list | `["vllm","serve","/data/","--served-model-name","opt-125m","--dtype","float32","--block-size","16","--host","0.0.0.0","--port","8000"]` | Container launch command |
 | image.repository | string | `"vllm/vllm-openai"` | Image repository |
-| image.tag | string | `"v0.31.0"` | Image tag |
+| image.tag | string | `"v0.35.0"` | Image tag |
 | labels.environment | string | `"test"` |  |
 | labels.release | string | `"test"` |  |
 | livenessProbe | object | `{"failureThreshold":5,"httpGet":{"path":"/health","port":8000},"initialDelaySeconds":15,"periodSeconds":10}` | Liveness probe configuration |
