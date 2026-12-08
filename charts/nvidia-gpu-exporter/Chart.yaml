@@ -2,8 +2,8 @@ apiVersion: v2
 name: nvidia-gpu-exporter
 description: Prometheus exporter for NVIDIA GPUs using NVML or nvidia-smi.
 type: application
-version: 2.0.0
-appVersion: 2.0.0
+version: 2.1.0
+appVersion: 2.1.0
 home: https://github.com/utkuozdemir/nvidia_gpu_exporter
 keywords:
   - nvidia
@@ -24,7 +24,5 @@ maintainers:
 annotations:
   artifacthub.io/license: MIT
   artifacthub.io/changes: |
-    - Update NVIDIA GPU Exporter to 2.0.0
-    - Default to the NVML backend and schedule only on GPU nodes
-    - Add configurable backend, extra arguments, and environment variables
-  artifacthub.io/images: '[{"name":"nvidia_gpu_exporter","image":"ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.0.0"}]'
+    - Update NVIDIA GPU Exporter to 2.1.0
+  artifacthub.io/images: '[{"name":"nvidia_gpu_exporter","image":"ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.1.0"}]'

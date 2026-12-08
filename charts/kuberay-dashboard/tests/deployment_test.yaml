@@ -2,6 +2,11 @@ suite: dashboard configuration
 templates:
   - templates/deployment.yaml
 tests:
+  - it: uses the released dashboard image by default
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: quay.io/kuberay/dashboard:v1.8.0
   - it: separates container and service ports
     set:
       service.port: 80

@@ -2,8 +2,8 @@ apiVersion: v2
 name: kuberay-dashboard
 description: A Helm chart for Ray Dashboard
 type: application
-version: 0.0.7
-appVersion: v1.7.1
+version: 0.0.8
+appVersion: v1.8.0
 home: https://github.com/ray-project/kuberay/tree/master/dashboard
 keywords:
 - ray
@@ -20,12 +20,5 @@ maintainers:
 annotations:
   category: AI Infra
   artifacthub.io/license: Apache-2.0
-  artifacthub.io/images: '[{"name":"kuberay-dashboard","image":"quay.io/kuberay/dashboard:v1.7.1"}]'
-  artifacthub.io/changes: '- Add History Server configuration and optional deployment
-    extensions
-
-    - Preserve selectors when adopting an existing deployment
-
-    - Separate container and service ports
-
-    '
+  artifacthub.io/images: '[{"name":"kuberay-dashboard","image":"quay.io/kuberay/dashboard:v1.8.0"}]'
+  artifacthub.io/changes: '- Update the KubeRay Dashboard image to v1.8.0'

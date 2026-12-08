@@ -1,6 +1,6 @@
 # nvidia-gpu-exporter
 
-![Version: 2.0.0](https://img.shields.io/badge/Version-2.0.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.0.0](https://img.shields.io/badge/AppVersion-2.0.0-informational?style=flat-square)
+![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 2.1.0](https://img.shields.io/badge/AppVersion-2.1.0-informational?style=flat-square)
 
 Prometheus exporter for NVIDIA GPUs using NVML or nvidia-smi.
 
@@ -15,7 +15,7 @@ $ helm install my-release danchev/nvidia-gpu-exporter
 
 ## Upgrading to chart 2.0.0
 
-This release runs NVIDIA GPU Exporter 2.0.0 and explicitly defaults to the NVML
+Chart 2.0.0 introduced NVIDIA GPU Exporter 2.0.0 and explicitly defaults to the NVML
 backend. Set `collectBackend: exec` to retain nvidia-smi collection. NVML exports
 `nvidia_smi_nvml_return_code` instead of `nvidia_smi_command_exit_code`;
 shared GPU metrics retain their names and labels.

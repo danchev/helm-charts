@@ -8,6 +8,13 @@ release:
   name: inference-blue
   namespace: inference
 tests:
+  - it: uses the released vLLM image by default
+    template: deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: vllm/vllm-openai:v0.35.0
+
   - it: keeps custom labels on pods while protecting release selectors
     template: deployment.yaml
     set:

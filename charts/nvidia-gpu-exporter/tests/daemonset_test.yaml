@@ -6,7 +6,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.0.0
+          value: ghcr.io/utkuozdemir/nvidia_gpu_exporter:2.1.0
       - contains:
           path: spec.template.spec.containers[0].args
           content: --collect.backend=nvml
