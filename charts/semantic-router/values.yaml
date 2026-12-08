@@ -554,13 +554,13 @@ env:
       secretKeyRef:
         name: hf-token-secret
         key: token
-        optional: true # Allow deployment even if secret doesn't exist (for local testing)
+        optional: true  # Allow deployment even if secret doesn't exist (for local testing)
   - name: HUGGINGFACE_HUB_TOKEN
     valueFrom:
       secretKeyRef:
         name: hf-token-secret
         key: token
-        optional: true # Alternative env var name used by huggingface-cli
+        optional: true  # Alternative env var name used by huggingface-cli
 
 # Additional container env entries merged after `env` (e.g. E2E-only toggles).
 extraEnv: []
