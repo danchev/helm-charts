@@ -51,7 +51,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          helm repo add minio-operator https://operator.min.io
           mkdir -p .cr-release-packages .cr-index
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
             --jq '.[] | select(.draft == false) | .tag_name' > "$RUNNER_TEMP/releases.txt"
@@ -62,7 +61,7 @@ jobs:
             if grep -Fxq "$tag" "$RUNNER_TEMP/releases.txt"; then
               gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$tag.tgz" --clobber --dir .cr-release-packages
             else
-              cr package "$chart" --config .github/ci/cr.yaml
+              helm package "$chart" --destination .cr-release-packages
             fi
           done
 
