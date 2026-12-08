@@ -12,6 +12,7 @@ This repository contains Helm charts for deploying various applications on Kuber
 - [kuberay-dashboard](charts/kuberay-dashboard) - A Helm chart for deploying the KubeRay Dashboard, a web UI for managing Ray clusters.
 - [vllm](charts/vllm) - A Helm chart for deploying vLLM, a high-throughput and memory-efficient inference engine for LLMs.
 - [unsloth](charts/unsloth) - A Helm chart for deploying Unsloth Studio and Jupyter Lab for GPU-accelerated LLM fine-tuning and inference.
+- [semantic-router](charts/semantic-router) - A Helm chart for intelligent routing of LLM requests.
 
 ## Getting Started
 
