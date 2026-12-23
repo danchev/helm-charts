@@ -41,8 +41,8 @@ spec:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "aibrix.fullname" . }}-redis
-                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "component" "redis") }}
+                  name: {{ include "aibrix.redis.secretName" . }}
+                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "Values" .Values "component" "redis") }}
           {{- end }}
 ---
 apiVersion: v1
@@ -67,7 +67,7 @@ spec:
 apiVersion: v1
 kind: Secret
 metadata:
-  name: {{ include "aibrix.fullname" . }}-redis
+  name: {{ include "aibrix.redis.secretName" . }}
 type: Opaque
 data:
   {{- $sharedPass := dig "redis" "password" "" .Values.metadata -}}

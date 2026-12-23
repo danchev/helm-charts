@@ -40,8 +40,8 @@ spec:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "aibrix.fullname" . }}-redis
-                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "component" "gpuOptimizer") }}
+                  name: {{ include "aibrix.redis.secretName" . }}
+                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "Values" .Values "component" "gpuOptimizer") }}
             {{- end }}
       {{- with .Values.gpuOptimizer.tolerations }}
       tolerations:

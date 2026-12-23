@@ -195,9 +195,16 @@ Create the name of the metadata service service account
 {{- $builtInRedisEnabled := dig "redis" "enabled" true .Values.metadata -}}
 {{- $sharedEnablePassword := dig "redis" "enablePassword" false .Values.metadata -}}
 {{- $sharedPassword := dig "redis" "password" "" .Values.metadata -}}
+{{- $existingSecret := dig "redis" "existingSecret" "" .Values.metadata -}}
+{{- if and $existingSecret (or $sharedPassword (dig "service" "redis" "password" "" .Values.metadata) (dig "dependencies" "redis" "password" "" .Values.gatewayPlugin) (dig "dependencies" "redis" "password" "" .Values.gpuOptimizer)) -}}
+{{- fail "metadata.redis.existingSecret is mutually exclusive with Redis password values." -}}
+{{- end -}}
+{{- if and $existingSecret (empty (trim (dig "redis" "existingSecretPasswordKey" "redis-password" .Values.metadata))) -}}
+{{- fail "metadata.redis.existingSecretPasswordKey must be non-empty." -}}
+{{- end -}}
 
 {{- /* Shared Redis password must be non-empty when enablePassword is true */ -}}
-{{- if and $sharedEnablePassword (empty (trim $sharedPassword)) -}}
+{{- if and $sharedEnablePassword (not $existingSecret) (empty (trim $sharedPassword)) -}}
 {{- fail "metadata.redis.enablePassword=true requires a non-empty metadata.redis.password." -}}
 {{- end -}}
 
@@ -255,7 +262,7 @@ done
 Return whether the shared Redis password config is enabled.
 */}}
 {{- define "aibrix.redis.sharedHasPassword" -}}
-{{- if or (dig "redis" "enablePassword" false .Values.metadata) (dig "redis" "password" "" .Values.metadata) -}}true{{- end -}}
+{{- if or (dig "redis" "enablePassword" false .Values.metadata) (dig "redis" "password" "" .Values.metadata) (dig "redis" "existingSecret" "" .Values.metadata) -}}true{{- end -}}
 {{- end -}}
 
 {{/*
@@ -275,25 +282,27 @@ Supported components: metadataService, gatewayPlugin, gpuOptimizer.
   {{- $componentPassword = dig "dependencies" "redis" "password" "" .Values.gpuOptimizer -}}
 {{- end -}}
 
-{{- if or $sharedEnabled $sharedPassword $componentPassword -}}true{{- end -}}
+{{- if or $sharedEnabled $sharedPassword $componentPassword (dig "redis" "existingSecret" "" .Values.metadata) -}}true{{- end -}}
 {{- end -}}
 
 {{/*
 Return whether the Redis Secret should be rendered.
 */}}
 {{- define "aibrix.redis.anyPasswordsConfigured" -}}
-{{- if or
+{{- if and (not (dig "redis" "existingSecret" "" .Values.metadata)) (or
   (include "aibrix.redis.sharedHasPassword" .)
   (include "aibrix.redis.connectionHasPassword" (dict "Values" .Values "component" "metadataService"))
   (include "aibrix.redis.connectionHasPassword" (dict "Values" .Values "component" "gatewayPlugin"))
-  (include "aibrix.redis.connectionHasPassword" (dict "Values" .Values "component" "gpuOptimizer")) -}}true{{- end -}}
+  (include "aibrix.redis.connectionHasPassword" (dict "Values" .Values "component" "gpuOptimizer"))) -}}true{{- end -}}
 {{- end -}}
 
 {{/*
 Return the Redis password Secret key name for a component.
 */}}
 {{- define "aibrix.redis.connectionPasswordKey" -}}
-{{- if eq .component "metadataService" -}}metadata-service-redis-password
+{{- if dig "redis" "existingSecret" "" .Values.metadata -}}
+{{- dig "redis" "existingSecretPasswordKey" "redis-password" .Values.metadata -}}
+{{- else if eq .component "metadataService" -}}metadata-service-redis-password
 {{- else if eq .component "gatewayPlugin" -}}gateway-plugin-redis-password
 {{- else if eq .component "gpuOptimizer" -}}gpu-optimizer-redis-password
 {{- else if eq .component "redis" -}}redis-password
@@ -302,7 +311,11 @@ Return the Redis password Secret key name for a component.
 {{- end -}}
 {{- end -}}
 
+{{- define "aibrix.redis.secretName" -}}
+{{- default (printf "%s-redis" (include "aibrix.fullname" .)) (dig "redis" "existingSecret" "" .Values.metadata) -}}
+{{- end -}}
+
 {{/* Trigger rollouts when the Secret-backed Redis credentials change. */}}
 {{- define "aibrix.redis.authenticationChecksum" -}}
-{{- dict "shared" .Values.metadata.redis.password "gateway" .Values.gatewayPlugin.dependencies.redis.password "metadata" .Values.metadata.service.redis.password "optimizer" .Values.gpuOptimizer.dependencies.redis.password | toJson | sha256sum -}}
+{{- dict "shared" .Values.metadata.redis.password "gateway" .Values.gatewayPlugin.dependencies.redis.password "metadata" .Values.metadata.service.redis.password "optimizer" .Values.gpuOptimizer.dependencies.redis.password "existingSecret" (dig "redis" "existingSecret" "" .Values.metadata) "existingSecretPasswordKey" (dig "redis" "existingSecretPasswordKey" "redis-password" .Values.metadata) | toJson | sha256sum -}}
 {{- end -}}

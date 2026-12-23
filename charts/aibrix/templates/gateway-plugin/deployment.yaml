@@ -67,8 +67,8 @@ spec:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "aibrix.fullname" . }}-redis
-                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "component" "gatewayPlugin") }}
+                  name: {{ include "aibrix.redis.secretName" . }}
+                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "Values" .Values "component" "gatewayPlugin") }}
           command:
             - sh
             - -c
@@ -106,8 +106,8 @@ spec:
             - name: REDIS_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "aibrix.fullname" . }}-redis
-                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "component" "gatewayPlugin") }}
+                  name: {{ include "aibrix.redis.secretName" . }}
+                  key: {{ include "aibrix.redis.connectionPasswordKey" (dict "Values" .Values "component" "gatewayPlugin") }}
             {{- end }}
             {{- $bearerToken := dig "auth" "bearerToken" "" .Values.gatewayPlugin }}
             {{- if $bearerToken }}

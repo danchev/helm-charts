@@ -320,6 +320,9 @@ metadata:
           memory: 100Mi
     enablePassword: false
     password: ""
+    # Use a pre-provisioned Secret for shared authentication without a password in Helm values.
+    existingSecret: ""
+    existingSecretPasswordKey: redis-password
 
 # [CRDs]: Static CRDs are managed by Helm
 crd:

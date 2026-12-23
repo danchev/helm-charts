@@ -389,6 +389,14 @@
               "type": "string",
               "description": "Shared Redis password used by the in-chart Redis and as fallback for external Redis connections"
             },
+            "existingSecret": {
+              "type": "string",
+              "description": "Existing Secret containing shared Redis credentials; mutually exclusive with password values"
+            },
+            "existingSecretPasswordKey": {
+              "type": "string",
+              "description": "Key in the existing Secret containing the shared Redis password"
+            },
             "container": {
               "type": "object",
               "properties": {
