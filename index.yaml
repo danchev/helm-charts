@@ -5,6 +5,40 @@ entries:
       category: AI Infra
     apiVersion: v2
     appVersion: 0.8.0
+    created: "2026-12-23T00:54:56.149652802Z"
+    description: Cloud-native LLM inference infrastructure with distributed inference,
+      KV caching, intelligent routing, and autoscaling capabilities
+    digest: eff8ea7a8936947c48f36bc7e88d2ee7c710bf2ac5b3ee52d5e6f06082950fcc
+    home: https://github.com/vllm-project/aibrix
+    icon: https://github.com/vllm-project/aibrix/blob/main/docs/source/assets/logos/aibrix-logo.jpeg?raw=true
+    keywords:
+    - ai
+    - ai-gateway
+    - llm
+    - inference
+    - kubernetes
+    - autoscaling
+    - distributed-kv-cache
+    - lora
+    - distributed-inference
+    - disaggregation
+    maintainers:
+    - email: 12420863+danchev@users.noreply.github.com
+      name: Dobri Danchev
+      url: https://danchev.github.io/helm-charts/
+    name: aibrix
+    sources:
+    - https://github.com/danchev/helm-charts/tree/master/charts/aibrix
+    - https://github.com/vllm-project/aibrix
+    - https://github.com/vllm-project/aibrix/tree/v0.8.0/dist/chart
+    type: application
+    urls:
+    - https://github.com/danchev/helm-charts/releases/download/aibrix-0.8.1/aibrix-0.8.1.tgz
+    version: 0.8.1
+  - annotations:
+      category: AI Infra
+    apiVersion: v2
+    appVersion: 0.8.0
     created: "2026-10-14T22:04:35.066672581Z"
     description: Cloud-native LLM inference infrastructure with distributed inference,
       KV caching, intelligent routing, and autoscaling capabilities
@@ -799,4 +833,4 @@ entries:
     urls:
     - https://github.com/danchev/helm-charts/releases/download/vllm-0.0.1/vllm-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-08T15:01:15.872838868Z"
+generated: "2026-12-23T00:54:57.389995122Z"
